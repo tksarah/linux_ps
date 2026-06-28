@@ -298,6 +298,50 @@ function runCommand(command) {
   render();
 }
 
+function getTerminalSignalShortcut(event) {
+  if (event.isComposing || !event.ctrlKey || event.altKey || event.metaKey) {
+    return null;
+  }
+
+  const key = event.key.toLowerCase();
+  const code = event.code || "";
+  if (key === "c" || code === "KeyC") {
+    return "ctrl+c";
+  }
+  if (key === "z" || code === "KeyZ") {
+    return "ctrl+z";
+  }
+  return null;
+}
+
+function handleTerminalSignalShortcut(event) {
+  if (document.activeElement !== elements.terminalInput) {
+    return false;
+  }
+
+  const signalCommand = getTerminalSignalShortcut(event);
+  if (!signalCommand) {
+    return false;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+  elements.terminalInput.value = "";
+  runCommand(signalCommand);
+  return true;
+}
+
+function handleTerminalCopy(event) {
+  if (document.activeElement !== elements.terminalInput) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+  elements.terminalInput.value = "";
+  runCommand("ctrl+c");
+}
+
 function switchScenario(scenarioId) {
   state = createLabState(scenarioId);
   terminalLines.length = 0;
@@ -384,6 +428,9 @@ function setupTerminalResize() {
 }
 
 function setupEvents() {
+  document.addEventListener("keydown", handleTerminalSignalShortcut, true);
+  document.addEventListener("copy", handleTerminalCopy, true);
+
   document.body.addEventListener("click", (event) => {
     const chipButton = event.target.closest("[data-command]");
     if (chipButton) {
@@ -405,6 +452,9 @@ function setupEvents() {
   });
 
   elements.terminalInput.addEventListener("keydown", (event) => {
+    if (handleTerminalSignalShortcut(event)) {
+      return;
+    }
     if (event.key === "Enter" && !event.isComposing) {
       event.preventDefault();
       const command = elements.terminalInput.value;

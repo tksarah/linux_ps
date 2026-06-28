@@ -1,0 +1,12 @@
+{
+  "name": "linux-process-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/scenarios.js && node --check src/engine.js && node --check src/ui.js && node --check server.mjs && node --check test/engine.test.mjs",
+    "serve": "node server.mjs"
+  },
+  "description": "Linuxプロセス管理を学ぶ静的CLI体験シミュレータ"
+}
